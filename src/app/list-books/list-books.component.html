@@ -1,27 +1,27 @@
 <div class="container">
-  <!-- Loading State -->
-  @if (isLoading()) { }
-
-  <!-- No Data State -->
-  @else if (!hasBooks() && !isLoading()) {
-  <app-no-data></app-no-data>
-  }
-
-  <!-- Books Grid -->
-  @else if (hasBooks()) {
+  @if (isLoading()) {
+    <p role="status">Searching for books…</p>
+  } @else if (error(); as message) {
+    <p role="alert">{{ message }}</p>
+  } @else if (!searched()) {
+    <app-no-data title="Search by author" subTitle="Enter a name to find books."></app-no-data>
+  } @else if (!hasBooks()) {
+    <app-no-data title="No books found" imgName="no-matches"></app-no-data>
+  } @else {
   <div class="books-header">
     <h2>Found {{ bookCount() }} books</h2>
   </div>
 
   <div class="books-grid">
     @for (book of books(); track book.key) {
-    <mat-card class="book-card" (click)="openDialog(book)">
+    <mat-card role="button" tabindex="0" (keydown.enter)="openDialog(book)"
+        (keydown.space)="$event.preventDefault(); openDialog(book)" class="book-card" (click)="openDialog(book)">
       <div class="card-image">
         <img
           [src]="getCoverUrl(book)"
           [alt]="book.title"
           (load)="onImageLoad($event)"
-          class="book-cover"
+          class="book-cover" loading="lazy" decoding="async"
         />
       </div>
 

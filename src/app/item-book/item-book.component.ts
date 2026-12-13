@@ -39,7 +39,7 @@ export class ItemBookComponent {
     if (coverId) {
       return `${this.pathImg()}b/id/${coverId}-L.jpg`;
     }
-    return 'https://blog.breastmates.co.nz/wp-content/uploads/2019/08/placeholder-images-image_large.png';
+    return 'images/no-data.svg';
   }
 
   getAuthors(): string {

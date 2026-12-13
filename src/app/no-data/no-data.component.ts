@@ -9,14 +9,14 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./no-data.component.scss'],
 })
 export class NoDataComponent {
-  imagePath = 'assets/images';
+  imagePath = 'images';
 
   @Input() title: string = 'No data found';
   @Input() subTitle: string = 'Try adjusting your query to find what you\'re looking for.';
   @Input() imgName: string = 'no-data';
 
   getImageUrl(): string {
-    return `${this.imagePath}/${this.imgName}.png`;
+    return `${this.imagePath}/${this.imgName}.svg`;
   }
 
   onImageError(event: Event): void {

@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, ViewChild, signal, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, signal, inject } from '@angular/core';
 import { BooksService } from '../books.service';
-import { debounceTime, distinctUntilChanged, fromEvent, map } from 'rxjs';
+import { EMPTY, Subject, switchMap, timer } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
@@ -9,39 +11,38 @@ import { MatIconModule } from '@angular/material/icon';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
 })
-export class HeaderComponent implements AfterViewInit {
+export class HeaderComponent {
   @ViewChild('input') input!: ElementRef<HTMLInputElement>;
 
   private booksService = inject(BooksService);
   author = signal('');
 
-  clearSearch(): void {
-    this.author.set('');
-    this.input.nativeElement.focus();
-    this.booksService.clearSearchResults();
+  private readonly queries = new Subject<string>();
+
+  constructor() {
+    this.queries.pipe(
+      switchMap(author => {
+        this.booksService.clearSearchResults();
+        // Cancel both the debounce and any active request on the next input.
+        return author ? timer(400).pipe(
+          switchMap(() => this.booksService.searchTitle(author))
+        ) : EMPTY;
+      }),
+      takeUntilDestroyed()
+    ).subscribe();
   }
 
-  ngAfterViewInit(): void {
-    fromEvent<KeyboardEvent>(this.input.nativeElement, 'keyup')
-      .pipe(
-        distinctUntilChanged(),
-        debounceTime(500),
-        map((event: KeyboardEvent) => {
-          const target = event.target as HTMLInputElement;
-          const author = target.value;
-          this.author.set(author);
+  changeAuthor(value: string): void {
+    this.author.set(value);
+    this.queries.next(value.trim());
+  }
 
-          if (author.trim()) {
-            this.booksService.searchTitle(author).subscribe();
-          } else {
-            this.booksService.clearSearchResults();
-          }
-        })
-      )
-      .subscribe();
+  clearSearch(): void {
+    this.changeAuthor('');
+    this.input.nativeElement.focus();
   }
 }

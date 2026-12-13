@@ -3,7 +3,8 @@
     <mat-label>Search books by author</mat-label>
     <input
       #input
-      [(ngModel)]="author"
+      [ngModel]="author()"
+      (ngModelChange)="changeAuthor($event)"
       matInput
     />
 

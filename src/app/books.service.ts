@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, signal, inject } from '@angular/core';
-import { catchError, Observable, of, tap } from 'rxjs';
+import { catchError, finalize, Observable, of, tap } from 'rxjs';
 
 export interface Book {
   key: string;
@@ -31,25 +31,21 @@ export class BooksService {
     this.loader.set(true);
     this.error.set(null);
 
-    return this.http.get<BookSearchResponse>(`https://openlibrary.org/search.json?author=${author}`).pipe(
-      tap((response) => {
-        this.response.set(response);
-        this.loader.set(false);
-      }),
-      catchError((error: HttpErrorResponse) => {
-        this.loader.set(false);
+    return this.http.get<BookSearchResponse>('https://openlibrary.org/search.json', {
+      params: { author: author.trim(), fields: 'key,title,author_name,first_publish_year,isbn,cover_i,subject,publisher' },
+    }).pipe(
+      tap(response => this.response.set(response)),
+      catchError(() => {
+        this.response.set(null);
         this.error.set('Failed to load books. Please try again.');
-        console.error('API Error:', error);
         return of({ docs: [], numFound: 0, start: 0 });
-      })
+      }),
+      finalize(() => this.loader.set(false))
     );
   }
 
-  updateSearchResults(response: BookSearchResponse): void {
-    this.response.set(response);
-  }
-
   clearSearchResults(): void {
+    this.error.set(null);
     this.response.set(null);
   }
 
