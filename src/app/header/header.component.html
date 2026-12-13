@@ -1,23 +1,12 @@
-<div class="header">
-  <mat-form-field class="example-full-width">
-    <mat-label>Search books by author</mat-label>
-    <input
-      #input
-      [ngModel]="author()"
-      (ngModelChange)="changeAuthor($event)"
-      matInput
-    />
-
-    <mat-icon matSuffix>search</mat-icon>
-
-    <button
-      *ngIf="author()"
-      matSuffix
-      mat-icon-button
-      (click)="clearSearch()"
-      aria-label="Clear search"
-    >
-      <mat-icon>close</mat-icon>
-    </button>
-  </mat-form-field>
-</div>
+<header>
+  <h1>Open Library</h1>
+  <button type="button" [attr.aria-pressed]="library.showingFavorites()" (click)="toggleView()">
+    {{ library.showingFavorites() ? 'Back to search' : 'Favorites (' + favorites.books().length + ')' }}
+  </button>
+</header>
+<label for="author">Search books by author</label>
+<input id="author" #author type="search" placeholder="e.g. Ursula K. Le Guin"
+  (input)="library.find(author.value)" />
+@if (favorites.storageError()) {
+  <p role="alert">Favorites are only available until you reload this page.</p>
+}

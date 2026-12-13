@@ -1,39 +1,26 @@
-<div class="container">
-  @if (isLoading()) {
-    <p role="status">Searching for books…</p>
-  } @else if (error(); as message) {
-    <p role="alert">{{ message }}</p>
-  } @else if (!searched()) {
-    <app-no-data title="Search by author" subTitle="Enter a name to find books."></app-no-data>
-  } @else if (!hasBooks()) {
-    <app-no-data title="No books found" imgName="no-matches"></app-no-data>
-  } @else {
-  <div class="books-header">
-    <h2>Found {{ bookCount() }} books</h2>
-  </div>
-
+@if (saved() && !books().length) {
+  <app-no-data title="No favorites yet" subTitle="Open a book to save it here." />
+} @else if (!saved() && library.search().status === 'loading') {
+  <p role="status">Searching for books…</p>
+} @else if (!saved() && library.search().status === 'error') {
+  <p role="alert">Failed to load books. Please try again.</p>
+} @else if (!saved() && !library.results()) {
+  <app-no-data title="Search by author" subTitle="Enter a name to find books." />
+} @else if (!books().length) {
+  <app-no-data title="No books found" imgName="no-matches" />
+} @else {
+  <h2 role="status">
+    @if (saved()) { Favorites ({{ books().length }}) }
+    @else { Showing {{ books().length }} of {{ library.results()?.numFound }} }
+  </h2>
   <div class="books-grid">
     @for (book of books(); track book.key) {
-    <mat-card role="button" tabindex="0" (keydown.enter)="openDialog(book)"
-        (keydown.space)="$event.preventDefault(); openDialog(book)" class="book-card" (click)="openDialog(book)">
-      <div class="card-image">
-        <img
-          [src]="getCoverUrl(book)"
-          [alt]="book.title"
-          (load)="onImageLoad($event)"
-          class="book-cover" loading="lazy" decoding="async"
-        />
-      </div>
-
-      <mat-card-content class="card-content">
-        <h3 class="book-title">{{ book.title }}</h3>
-        <p class="book-author">{{ getAuthors(book) }}</p>
-        <p class="book-year">
-          First published: {{ getFirstPublishYear(book) }}
-        </p>
-      </mat-card-content>
-    </mat-card>
+      <button class="book-card" (click)="openDialog(book)">
+        <img [src]="cover(book)" alt="" (error)="fallback($event)" loading="lazy" decoding="async" />
+        <strong>{{ book.title }}</strong>
+        <span>{{ book.author_name?.join(', ') || 'Unknown author' }}</span>
+        <span>First published {{ book.first_publish_year ?? '—' }}</span>
+      </button>
     }
   </div>
-  }
-</div>
+}

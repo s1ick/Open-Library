@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal, inject } from '@angular/core';
-import { catchError, finalize, Observable, of, tap } from 'rxjs';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, map, of, startWith, Subject, switchMap, timer } from 'rxjs';
 
 export interface Book {
   key: string;
@@ -9,51 +10,43 @@ export interface Book {
   first_publish_year?: number;
   isbn?: string[];
   cover_i?: number;
+  subject?: string[];
+  publisher?: string[];
 }
 
-export interface BookSearchResponse {
+interface Results {
   docs: Book[];
   numFound: number;
-  start: number;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+type SearchState =
+  | { status: 'idle' | 'loading' | 'error' }
+  | { status: 'ready'; results: Results };
+
+@Injectable({ providedIn: 'root' })
 export class BooksService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
+  private readonly queries = new Subject<string>();
+  readonly showingFavorites = signal(false);
+  readonly search = toSignal(this.queries.pipe(
+    // Cancel both the pending timer and any HTTP request immediately on input.
+    switchMap(author => author ? timer(350).pipe(
+      switchMap(() => this.http.get<Results>('https://openlibrary.org/search.json', {
+        params: { author, limit: 30, fields: 'key,title,author_name,first_publish_year,isbn,cover_i,subject,publisher' },
+      })),
+      map((results): SearchState => ({ status: 'ready', results })),
+      catchError(() => of<SearchState>({ status: 'error' })),
+      startWith({ status: 'loading' } as const),
+    ) : of<SearchState>({ status: 'idle' })),
+  ), { initialValue: { status: 'idle' } as const });
 
-  response = signal<BookSearchResponse | null>(null);
-  loader = signal(false);
-  error = signal<string | null>(null);
+  readonly results = computed(() => {
+    const search = this.search();
+    return search.status === 'ready' ? search.results : null;
+  });
 
-  searchTitle(author: string): Observable<BookSearchResponse> {
-    this.loader.set(true);
-    this.error.set(null);
-
-    return this.http.get<BookSearchResponse>('https://openlibrary.org/search.json', {
-      params: { author: author.trim(), fields: 'key,title,author_name,first_publish_year,isbn,cover_i,subject,publisher' },
-    }).pipe(
-      tap(response => this.response.set(response)),
-      catchError(() => {
-        this.response.set(null);
-        this.error.set('Failed to load books. Please try again.');
-        return of({ docs: [], numFound: 0, start: 0 });
-      }),
-      finalize(() => this.loader.set(false))
-    );
-  }
-
-  clearSearchResults(): void {
-    this.error.set(null);
-    this.response.set(null);
-  }
-
-  getBookCount() {
-    return this.response()?.numFound ?? 0;
-  }
-
-  getBooks() {
-    return this.response()?.docs ?? [];
+  find(author: string): void {
+    this.showingFavorites.set(false);
+    this.queries.next(author.trim());
   }
 }
