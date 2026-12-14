@@ -5,7 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "test": "ng test"
+    "test": "npm run build && node e2e/smoke.cjs"
   },
   "private": true,
   "dependencies": {
@@ -23,11 +23,11 @@
     "tslib": "^2.7.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^21.0.0",
-    "@angular/cli": "^21.0.0",
+    "@angular/cli": "^21.2.33",
     "@angular/compiler-cli": "^21.2.27",
     "scss-reset": "^1.4.6",
     "typescript": "~5.9.0",
-    "vitest": "^0.34.0"
+    "playwright": "1.66.0",
+    "@angular/build": "^21.2.33"
   }
 }
