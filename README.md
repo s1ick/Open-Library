@@ -1,5 +1,7 @@
 # Open Library
 
+[![Сборка и тесты](https://github.com/s1ick/Open-Library/actions/workflows/build.yml/badge.svg)](https://github.com/s1ick/Open-Library/actions/workflows/build.yml)
+
 Поиск книг по автору на Angular 21 и RxJS. Введите имя, например Ursula Le Guin. После короткой паузы приложение запросит до 30 книг и покажет общее число совпадений. Новый ввод отменяет предыдущий запрос.
 
 Откройте карточку мышью или клавишей Enter. Избранное хранится в браузере. Для поиска и загрузки обложек нужен доступ к Open Library, регистрация и ключ не требуются.
