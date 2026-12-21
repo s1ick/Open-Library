@@ -20,14 +20,14 @@
     "@angular/platform-browser-dynamic": "^21.2.27",
     "@angular/router": "^21.2.27",
     "rxjs": "^7.8.0",
-    "tslib": "^2.7.0"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@angular/cli": "^21.2.33",
     "@angular/compiler-cli": "^21.2.27",
     "scss-reset": "^1.4.6",
     "typescript": "~5.9.0",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
     "@angular/build": "^21.2.33"
   }
 }
